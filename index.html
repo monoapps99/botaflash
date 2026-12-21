@@ -1,23 +1,364 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sq">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BotaFlash</title>
+  <title>BotaFlash — Lajmet e botës, në 7:00 dhe 19:00</title>
+  <meta name="description" content="BotaFlash delivers concise twice-daily world news summaries at 07:00 and 19:00 in 60fps vertical video format for @botaflash." />
+  <link rel="icon" type="image/png" href="logo.png" />
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 4rem auto; padding: 0 1.5rem; line-height: 1.6; color: #1f2937; }
-    h1 { font-size: 2rem; margin-bottom: 0.5rem; }
-    nav { margin-top: 1.5rem; display: flex; gap: 1.25rem; }
-    a { color: #2563eb; text-decoration: none; }
+    :root {
+      --bg: #0b1730;
+      --bg-elevated: #112244;
+      --bg-card: #15294f;
+      --border: rgba(255, 181, 46, 0.22);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --amber: #ffb52e;
+      --amber-soft: rgba(255, 181, 46, 0.14);
+      --text: #f3f6fc;
+      --muted: #b4c2dc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172e5c 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    a { color: var(--amber); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 23, 48, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--text);
+    }
+    .brand:hover { text-decoration: none; }
+    .brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+    }
+    .brand-title { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.01em; }
+    .brand-sub { display: block; font-size: 0.78rem; color: var(--amber); font-weight: 600; }
+
+    nav { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+    nav a {
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+    nav a:hover { color: var(--amber); text-decoration: none; }
+
+    .hero {
+      padding: 3.5rem 0 2.5rem;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      border: 1px solid var(--border);
+      color: var(--amber);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 3.6vw, 2.85rem);
+      line-height: 1.15;
+      margin-bottom: 0.9rem;
+    }
+    .hero h1 span { color: var(--amber); }
+    .hero p { color: var(--muted); font-size: 1.04rem; max-width: 60ch; }
+    .hero-actions { display: flex; gap: 0.85rem; margin-top: 1.5rem; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--amber);
+      color: #0b1730;
+      font-weight: 700;
+      padding: 0.7rem 1.2rem;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    .btn-primary:hover { text-decoration: none; filter: brightness(1.06); }
+    .btn-outline {
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      padding: 0.7rem 1.2rem;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    .btn-outline:hover { text-decoration: none; border-color: var(--amber); color: var(--amber); }
+
+    .schedule-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+    }
+    .schedule-box h3 { font-size: 1rem; color: var(--amber); margin-bottom: 0.75rem; }
+    .schedule-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.92rem;
+    }
+    .schedule-row:last-child { border-bottom: none; }
+    .schedule-row span:last-child { color: var(--muted); }
+
+    section { padding: 2.2rem 0; }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.35rem;
+      flex-wrap: wrap;
+    }
+    .section-head h2 { font-size: 1.55rem; }
+    .section-head p { color: var(--muted); font-size: 0.95rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover { border-color: var(--border); transform: translateY(-2px); }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .date-tag { font-weight: 700; color: var(--amber); font-size: 0.92rem; }
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      border: 1px solid var(--border);
+      color: var(--amber);
+    }
+    .card h3 { font-size: 1.12rem; }
+    .topics { list-style: none; display: grid; gap: 0.42rem; color: var(--muted); font-size: 0.93rem; }
+    .topics li::before { content: "• "; color: var(--amber); font-weight: 700; }
+
+    .studio-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.8rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+    .studio-step h3 { font-size: 1rem; color: var(--amber); margin-bottom: 0.4rem; }
+    .studio-step p { color: var(--muted); font-size: 0.92rem; }
+
+    footer {
+      margin-top: 2.5rem;
+      border-top: 1px solid var(--border-subtle);
+      padding: 1.6rem 0 2.4rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .footer-links { display: flex; gap: 1.25rem; }
+
+    @media (max-width: 780px) {
+      .hero, .grid, .studio-panel { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <h1>BotaFlash</h1>
-  <p>Automated world news channel (<strong>@botaflash</strong>) and content publishing tool.</p>
-  <nav>
-    <a href="terms.html">Terms of Service</a>
-    <a href="privacy.html">Privacy Policy</a>
-  </nav>
+  <header>
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="logo.png" alt="BotaFlash" width="42" height="42" />
+        <div>
+          <span class="brand-title">BotaFlash</span>
+          <span class="brand-sub">Lajmet e botës, në 7:00 dhe 19:00</span>
+        </div>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="#episodes">Latest Episodes</a>
+        <a href="#about">About</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="pill">Daily World Briefings · @botaflash</div>
+        <h1>World News in <span>60 Seconds</span>, Twice a Day.</h1>
+        <p>
+          BotaFlash produces concise, structured Albanian-language world news briefings published daily at
+          07:00 and 19:00 CET, covering global diplomacy, macroeconomics, technology, and European affairs.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#episodes">Browse Latest Episodes</a>
+          <a class="btn-outline" href="#about">How BotaFlash Studio Works</a>
+        </div>
+      </div>
+      <aside class="schedule-box" aria-label="Broadcast specifications">
+        <h3>Daily Edition Specs</h3>
+        <div class="schedule-row"><span>Morning Edition</span><span>07:00 CET</span></div>
+        <div class="schedule-row"><span>Evening Edition</span><span>19:00 CET</span></div>
+        <div class="schedule-row"><span>Video Format</span><span>1080×1920 · 60fps MP4</span></div>
+        <div class="schedule-row"><span>Official Channel</span><span>@botaflash (TikTok)</span></div>
+      </aside>
+    </section>
+
+    <section id="episodes">
+      <div class="section-head">
+        <h2>Latest World News Summaries (Lajmet e botës, në 7:00 dhe 19:00)</h2>
+        <p>Verified daily digest archives prepared for @botaflash</p>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <div class="card-top">
+            <span class="date-tag">20 Dhjetor 19:00</span>
+            <span class="badge">60fps · 1080×1920</span>
+          </div>
+          <h3>Përmbledhja e Mbrëmjes — Zhvillimet Kryesore Globale</h3>
+          <ul class="topics">
+            <li>Samiti i BE-së miraton paketën e re për sigurinë energjetike dhe rrjetet inteligjente.</li>
+            <li>Tregjet financiare europiane mbyllin javën me rritje pas të dhënave të inflacionit.</li>
+            <li>Nisma të reja rregullatore për infrastrukturën e inteligjencës artificiale.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="date-tag">20 Dhjetor 07:00</span>
+            <span class="badge">60fps · 1080×1920</span>
+          </div>
+          <h3>Përmbledhja e Mëngjesit — Diplomaci &amp; Ekonomi</h3>
+          <ul class="topics">
+            <li>Bisedime të reja diplomatike për korridoret tregtare dhe transportin detar ndërkombëtar.</li>
+            <li>Bankat qendrore publikojnë projeksionet e tremujorit të parë për rritjen globale.</li>
+            <li>Raporti i fundit mbi tranzicionin e energjisë së pastër në Europën Juglindore.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="date-tag">19 Dhjetor 19:00</span>
+            <span class="badge">60fps · 1080×1920</span>
+          </div>
+          <h3>Përmbledhja e Mbrëmjes — Teknologji &amp; Shkencë</h3>
+          <ul class="topics">
+            <li>Gjenerata e re e gjysmëpërçuesve hyn në prodhim masiv për qendrat e të dhënave.</li>
+            <li>Agjencia Europiane e Hapësirës prezanton misionin e ri të vëzhgimit klimatik.</li>
+            <li>Marrëveshje të reja tregtare digjitale mes partnerëve transatlantikë.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="date-tag">19 Dhjetor 07:00</span>
+            <span class="badge">60fps · 1080×1920</span>
+          </div>
+          <h3>Përmbledhja e Mëngjesit — Ngjarjet e Botës</h3>
+          <ul class="topics">
+            <li>Forumi ndërkombëtar për sigurinë kibernetike dhe mbrojtjen e infrastrukturës kritike.</li>
+            <li>Rritje e investimeve në rrjetet hekurudhore të shpejtësisë së lartë në Europë.</li>
+            <li>Përmbledhje e treguesve kryesorë ekonomikë dhe çmimeve të lëndëve të para.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="section-head">
+        <h2>BotaFlash Studio &amp; TikTok Integration</h2>
+        <p>Automated daily news publishing workflow for @botaflash</p>
+      </div>
+      <p style="color: var(--muted); max-width: 78ch;">
+        BotaFlash Studio is a dedicated content production and publishing pipeline operated by the owner of
+        <strong>@botaflash</strong>. Twice daily (at 07:00 and 19:00), it compiles top international news headlines,
+        generates localized Albanian summaries with broadcast-grade 60fps vertical motion graphics, and publishes the
+        finished episodes directly to the owner's authorized TikTok account using the official TikTok Content Posting API.
+      </p>
+      <div class="studio-panel">
+        <div class="studio-step">
+          <h3>1. Curated Digest</h3>
+          <p>Aggregates international news wires into concise, fact-checked bullet summaries for morning and evening editions.</p>
+        </div>
+        <div class="studio-step">
+          <h3>2. 60fps Video Rendering</h3>
+          <p>Generates 1080×1920 60fps vertical news briefings with synchronized voiceover, captions, and BotaFlash branding.</p>
+        </div>
+        <div class="studio-step">
+          <h3>3. Authorized TikTok Upload</h3>
+          <p>Publishes videos exclusively to the owner's authorized @botaflash TikTok account via OAuth 2.0 and Content Posting API.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>&copy; 2026 BotaFlash (@botaflash). All rights reserved.</span>
+      <div class="footer-links">
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
